@@ -295,7 +295,7 @@ function drawDome(){
   }
   el('circle',{cx:Pn[0],cy:Pn[1],r:13,fill:'#f2b31c'},svg);
   /* 太陽の名前は半球の外側へ。はみ出すときは内側に寄せる */
-  const nm = SEASONS[state.season].name+'の南中', w = nm.length*16;
+  const nm = '南中', w = nm.length*16;
   const q = pt(O[0],O[1],r+24,180-h);
   let anc = h>105 ? 'start' : 'end';
   let x = q[0], y = Math.max(52, q[1]);
