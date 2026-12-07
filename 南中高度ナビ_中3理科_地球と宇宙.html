@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>南中高度ナビ｜中3理科・地球と宇宙</title>
+<meta name="description" content="地球の断面図と透明半球を並べて、南中高度の求め方（９０°－緯度±２３．４°）と、季節で南中高度が変わる理由を一歩ずつたどる。">
+<meta property="og:title" content="南中高度ナビ｜９０°－緯度±２３．４°を図から組み立てる">
+<meta property="og:description" content="緯度と季節を動かすと、地球の断面図の角と、透明半球の太陽の高さがいっしょに変わる。南中高度の式を図から組み立てる。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='34' fill='%23f2c744'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4ece0; --panel:#ffffff; --ink:#1B2A4A; --ink-soft:#4a5670;
+  --sun:#e8730c; --day:#bfe0ec; --night:#34598a; --eq:#c94a46; --guide:#1aa64a;
+  --line:#4d5b2a; --ground:#8a5a2b; --wedge:#f2c744; --wedge-ink:#8a6b12;
+}
+*{box-sizing:border-box}
+html,body{margin:0; height:100%}
+body{background:var(--bg); color:var(--ink); padding:10px 12px; display:flex; flex-direction:column; height:100vh; overflow:hidden;
+  font-family:'Zen Maru Gothic','Hiragino Maru Gothic ProN','BIZ UDPGothic','Yu Gothic UI','Meiryo',sans-serif; font-weight:500;}
+.body-txt{font-family:'UD デジタル 教科書体 N-R','UD Digi Kyokasho N-R','UD デジタル 教科書体 NK-R','BIZ UDPGothic','Zen Maru Gothic',sans-serif;}
+header{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin:0 4px 8px; flex:none;}
+header h1{font-size:1.25rem; margin:0; font-weight:900;}
+header .sub{font-size:.88rem; color:var(--ink-soft); font-weight:700;}
+.wrap{flex:1; min-height:0; width:100%; max-width:1500px; margin:0 auto;
+  display:grid; grid-template-columns:1fr 1fr; grid-template-rows:minmax(0,1fr) auto; gap:10px;}
+.panel{background:var(--panel); border-radius:18px; padding:10px 14px;}
+.panel h2{margin:0; font-size:1rem; font-weight:900;}
+.fig{display:flex; flex-direction:column; min-height:0;}
+.fig .ttl{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; flex:none;}
+.fig .cap{font-size:.76rem; color:var(--ink-soft); margin:0;}
+.fig svg{flex:1 1 0; min-height:0; width:100%; height:100%; display:block;}
+svg{display:block;}
+.ctrl{grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.45fr); gap:10px;}
+.season{display:grid; grid-template-columns:minmax(120px,190px) minmax(0,1fr); gap:4px 12px; align-items:center;}
+#orbit{width:100%; max-width:190px; height:auto; grid-row:1 / span 2;}
+.seg{display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 0;}
+.btn{border:none; border-radius:12px; padding:7px 11px; font-family:inherit; font-weight:700; font-size:.88rem;
+  color:var(--ink); background:#eef1f4; cursor:pointer; transition:transform .08s;}
+.btn:active{transform:translateY(4px);}
+.btn.on{box-shadow:inset 0 0 0 3px var(--ink); background:#fff;}
+.btn.go{background:var(--ink); color:#fff; padding:9px 18px; font-size:1rem;}
+.btn.back{padding:9px 14px; font-size:1rem;}
+.btn:disabled{opacity:.35; cursor:default; transform:none;}
+.lat-row{display:flex; align-items:center; flex-wrap:wrap; gap:2px 8px; margin:6px 0 4px;}
+.lat-row input{flex:1 1 100%; order:3; min-width:0; margin:2px 0; accent-color:var(--ink);}
+.lat-val{font-weight:900; font-size:1.05rem;}
+.presets{display:flex; gap:5px; flex-wrap:wrap;}
+.presets .btn{font-size:.74rem; padding:4px 7px;}
+.step-head{display:flex; align-items:center; gap:10px;}
+.dots{display:flex; gap:6px;}
+.dots i{width:10px; height:10px; border-radius:50%; background:#d9dde3; display:block;}
+.dots i.on{background:var(--ink);}
+.step-txt{font-size:1.02rem; line-height:1.7; min-height:3.4em; margin:4px 2px 6px;}
+.step-txt b{font-weight:900;}
+.foot{display:flex; align-items:center; gap:10px;}
+.formula{flex:1; min-width:0; font-size:1.05rem; font-weight:900; background:#fbf6e3; border-radius:12px; padding:6px 12px; line-height:1.6; min-height:3.3em; display:flex; flex-direction:column; justify-content:center;}
+.formula .v{color:var(--wedge-ink);}
+.formula > span{white-space:nowrap;}
+.nav{display:flex; gap:8px; flex:none;}
+.lbl{font-family:'Zen Maru Gothic',sans-serif; font-weight:900;}
+@media (max-width:900px), (max-height:560px){
+  body{height:auto; overflow:auto;}
+  .wrap{grid-template-columns:1fr; grid-template-rows:auto;}
+  .fig svg{flex:none; height:auto;}
+  .ctrl{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>南中高度ナビ</h1>
+  <span class="sub">９０°－緯度±２３．４°</span>
+</header>
+
+<div class="wrap">
+  <section class="panel fig">
+    <div class="ttl"><h2>地球の断面図（宇宙から）</h2><p class="cap">太陽の光と地軸をふくむ断面。左から太陽の光が来る。</p></div>
+    <svg id="sec" viewBox="0 0 600 470" aria-label="地球の断面図"></svg>
+  </section>
+  <section class="panel fig">
+    <div class="ttl"><h2>透明半球（地上から）</h2><p class="cap">真東から見た透明半球。左が南、右が北。</p></div>
+    <svg id="dome" viewBox="0 0 460 320" aria-label="透明半球"></svg>
+  </section>
+
+  <div class="ctrl">
+    <section class="panel season">
+      <svg id="orbit" viewBox="0 0 320 150" aria-label="公転のようす"></svg>
+      <div>
+        <h2>季節</h2>
+        <div class="seg" id="seasonBtns">
+          <button class="btn" data-s="summer">夏至</button>
+          <button class="btn" data-s="equinox">春分・秋分</button>
+          <button class="btn" data-s="winter">冬至</button>
+        </div>
+      </div>
+      <div>
+        <div class="lat-row">
+          <h2>緯度</h2>
+          <input type="range" id="lat" min="24" max="60" step="0.1" value="35">
+          <span class="lat-val" id="latVal"></span>
+        </div>
+        <div class="presets" id="presets">
+          <button class="btn" data-lat="26.2">那覇</button>
+          <button class="btn" data-lat="35">北緯３５°</button>
+          <button class="btn" data-lat="43.1">札幌</button>
+          <button class="btn" data-lat="60">スウェーデン</button>
+        </div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="step-head"><h2 id="stepTitle">しくみをたどる</h2><div class="dots" id="dots"></div></div>
+      <div class="step-txt body-txt" id="stepTxt"></div>
+      <div class="foot">
+        <div class="formula body-txt" id="formula"></div>
+        <div class="nav">
+          <button class="btn back" id="prev">もどる</button>
+          <button class="btn go" id="next">つぎへ</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const TILT = 23.4;
+const SEASONS = {summer:{name:'夏至', t: TILT}, equinox:{name:'春分・秋分', t:0}, winter:{name:'冬至', t:-TILT}};
+const state = {season:'summer', lat:35, step:0};
+const NSTEP = 7;
+
+/* ---------- 表示用 ---------- */
+const ZEN = {'0':'０','1':'１','2':'２','3':'３','4':'４','5':'５','6':'６','7':'７','8':'８','9':'９','.':'．','-':'－'};
+const zen = s => String(s).replace(/[0-9.\-]/g, c=>ZEN[c]);
+const fmt = v => { const r = Math.round(v*10)/10; return zen(Number.isInteger(r) ? r.toFixed(0) : r.toFixed(1)); };
+const rad = d => d*Math.PI/180;
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent, text){
+  const e = document.createElementNS(NS, tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(text!=null) e.textContent = text;
+  if(parent) parent.appendChild(e);
+  return e;
+}
+/* 数学の角度（反時計回り・y上向き）→ SVG座標 */
+const pt = (cx,cy,r,a) => [cx + r*Math.cos(rad(a)), cy - r*Math.sin(rad(a))];
+function arc(cx,cy,r,a1,a2){ /* a1→a2 反時計回り（数学） */
+  const [x1,y1]=pt(cx,cy,r,a1), [x2,y2]=pt(cx,cy,r,a2);
+  const large = (a2-a1)%360 > 180 ? 1 : 0;
+  return `M${x1} ${y1} A${r} ${r} 0 ${large} 0 ${x2} ${y2}`;
+}
+function wedge(cx,cy,r,a1,a2){ return `M${cx} ${cy} L` + arc(cx,cy,r,a1,a2).slice(1) + ' Z'; }
+function star(parent,x,y,size){ el('text',{x,y,'font-size':size||20,'text-anchor':'middle','dominant-baseline':'central',fill:'var(--sun)',class:'lbl'},parent,'★'); }
+
+/* ---------- 値 ---------- */
+function vals(){
+  const t = SEASONS[state.season].t, phi = state.lat;
+  const zenith = phi - t;            /* 天頂と光の角（★） */
+  const h = 90 - zenith;             /* 南中高度 */
+  return {t, phi, zenith, h};
+}
+
+/* ---------- 地球の断面図 ---------- */
+function T(parent,x,y,str,size,color,anchor,extra){
+  return el('text',Object.assign({x,y,'font-size':size,'text-anchor':anchor||'middle','dominant-baseline':'central',fill:color||'var(--ink)',class:'lbl'},extra||{}),parent,str);
+}
+function drawSection(){
+  const svg = document.getElementById('sec'); svg.innerHTML='';
+  const {t, phi, zenith, h} = vals();
+  const C=[410,250], R=165, s=state.step;
+  const L = id => el('g',{class:'layer',id},svg);
+
+  /* 太陽の光（平行） */
+  const gSun = L('l-sun');
+  [398,446].forEach(y=>{
+    el('path',{d:`M10 ${y} h62`,stroke:'var(--sun)','stroke-width':12},gSun);
+    el('path',{d:`M70 ${y-17} L100 ${y} L70 ${y+17} Z`,fill:'var(--sun)'},gSun);
+  });
+  T(gSun,112,422,'太陽の光',21,'var(--sun)','start');
+
+  const gGuide = L('l-guide');
+  const gEarth = L('l-earth');
+  el('circle',{cx:C[0],cy:C[1],r:R,fill:'var(--night)'},gEarth);
+  el('path',{d:`M${C[0]} ${C[1]-R} A${R} ${R} 0 0 0 ${C[0]} ${C[1]+R} Z`,fill:'var(--day)'},gEarth);
+  T(gEarth,C[0]-70,C[1]+R-34,'昼',21);
+  T(gEarth,C[0]+70,C[1]+R-34,'夜',21,'#fff');
+  svg.appendChild(gGuide);
+  const dash = {stroke:'var(--guide)','stroke-width':3,'stroke-dasharray':'10 8',fill:'none'};
+  el('path',{d:`M${C[0]} ${C[1]-R-44} V${C[1]+R+40}`,...dash},gGuide);
+  el('path',{d:`M${C[0]-R-40} ${C[1]} H${C[0]+R+20}`,...dash},gGuide);
+
+  /* 地軸・赤道 */
+  const gAxis = L('l-axis');
+  const aN = 90 + t, aE = 180 + t;
+  const n1=pt(C[0],C[1],R+30,aN), n2=pt(C[0],C[1],R+30,aN+180);
+  el('path',{d:`M${n2[0]} ${n2[1]} L${n1[0]} ${n1[1]}`,stroke:'var(--ink)','stroke-width':5},gAxis);
+  const nl=pt(C[0],C[1],R+30,aN); T(gAxis,nl[0]+(t>0?-34:34),nl[1]+4,'北極',20);
+  const e1=pt(C[0],C[1],R,aE), e2=pt(C[0],C[1],R,aE+180);
+  el('path',{d:`M${e1[0]} ${e1[1]} L${e2[0]} ${e2[1]}`,stroke:'var(--eq)','stroke-width':5},gAxis);
+  const ql=pt(C[0],C[1],R-34,aE+180+(t>=0?14:-14)); T(gAxis,ql[0],ql[1],'赤道',19,'#fff');
+  if(t!==0){
+    /* 地軸と垂直方向の角は、下側（対頂角）に示す */
+    const a1=Math.min(270,aN+180), a2=Math.max(270,aN+180);
+    el('path',{d:arc(C[0],C[1],70,a1,a2),stroke:t>0?'#fff':'var(--ink)','stroke-width':3,fill:'none'},gAxis);
+    const tl=pt(C[0],C[1],96,(a1+a2)/2); T(gAxis,tl[0]+(t>0?30:-30),tl[1],'２３．４°',18,t>0?'#fff':'var(--ink)');
+    const b1=Math.min(0,t), b2=Math.max(0,t);
+    el('path',{d:arc(C[0],C[1],112,b1,b2),stroke:'#fff','stroke-width':3,fill:'none'},gAxis);
+    const ul=pt(C[0],C[1],112,(b1+b2)/2); T(gAxis,ul[0]-44,ul[1]+(t>0?10:-10),'２３．４°',18,'#fff');
+  }
+
+  /* 観測地点と緯度 */
+  const aU = aE - phi;
+  const P = pt(C[0],C[1],R,aU);
+  const gPoint = L('l-point');
+  const Pout = pt(C[0],C[1],R+64,aU);
+  el('path',{d:`M${C[0]} ${C[1]} L${Pout[0]} ${Pout[1]}`,stroke:'var(--line)','stroke-width':4},gPoint);
+  el('path',{d:arc(C[0],C[1],40,aU,aE),stroke:'var(--line)','stroke-width':4,fill:'none'},gPoint);
+  const ll=pt(C[0],C[1],40,aE); T(gPoint,ll[0]-6,ll[1]+(t>=0?26:30),'緯度',18,'var(--line)');
+  el('circle',{cx:P[0],cy:P[1],r:8,fill:'var(--ink)'},gPoint);
+  const pl=pt(C[0],C[1],R-30,aU-22); T(gPoint,pl[0],pl[1],'北緯'+fmt(phi)+'°',18);
+
+  /* 地面と南中高度 */
+  const gGround = L('l-ground');
+  const g1=pt(P[0],P[1],84,aU+90), g2=pt(P[0],P[1],84,aU-90);
+  el('path',{d:wedge(P[0],P[1],58,180,aU+90),fill:'var(--wedge)'},gGround);
+  el('path',{d:`M${g1[0]} ${g1[1]} L${g2[0]} ${g2[1]}`,stroke:'var(--ground)','stroke-width':6},gGround);
+  el('path',{d:`M8 ${P[1]} L${P[0]} ${P[1]}`,stroke:'var(--sun)','stroke-width':5},gGround);
+  const hl=pt(P[0],P[1],60,(180+aU+90)/2);
+  T(gGround,Math.max(56,hl[0]-62),hl[1]+30,'南中高度',19,'var(--wedge-ink)');
+  T(gGround,Math.max(56,hl[0]-62),hl[1]+62, s>=6 ? fmt(h)+'°' : '？',21,'var(--wedge-ink)');
+
+  /* ★（中心）：光と平行な線と、地点への線の間 */
+  const gStarC = L('l-starC');
+  if(zenith>0.05) el('path',{d:arc(C[0],C[1],88,aU,180),stroke:'var(--sun)','stroke-width':4,fill:'none'},gStarC);
+  const sc=pt(C[0],C[1],106,(aU+180)/2);
+  T(gStarC,sc[0]-4,sc[1]-2,'★',22,'var(--sun)');
+
+  /* ★（地点）：光と、天頂の向き（地点への線ののばし）の間 */
+  const gStarP = L('l-starP');
+  if(zenith>0.05) el('path',{d:arc(P[0],P[1],40,aU,180),stroke:'var(--sun)','stroke-width':4,fill:'none'},gStarP);
+  const sp0=pt(P[0],P[1],58,(aU+180)/2), sp=pt(sp0[0],sp0[1],10,aU+90);
+  T(gStarP,sp[0],sp[1],'★',20,'var(--sun)');
+  const zt0=pt(C[0],C[1],R+52,aU), zt=pt(zt0[0],zt0[1],38,aU-90); T(gStarP,zt[0],Math.max(16,zt[1]),'天頂',18,'var(--line)');
+
+  const show = {'l-sun':0,'l-earth':0,'l-guide':1,'l-axis':1,'l-point':2,'l-ground':3,'l-starC':4,'l-starP':5};
+  for(const id in show){ const g=svg.querySelector('#'+id); if(g){ const v = s>=show[id]; g.style.display = v?'':'none'; } }
+}
+
+/* ---------- 透明半球（真東から） ---------- */
+function drawDome(){
+  const svg = document.getElementById('dome'); svg.innerHTML='';
+  const {phi, h} = vals(); const s = state.step;
+  const O=[230,262], r=180;
+  el('path',{d:`M${O[0]-r} ${O[1]} A${r} ${r} 0 0 1 ${O[0]+r} ${O[1]} Z`,fill:'#e6f2f8'},svg);
+  el('path',{d:`M${O[0]-r} ${O[1]} A${r} ${r} 0 0 1 ${O[0]+r} ${O[1]}`,stroke:'#9fc3d6','stroke-width':3,fill:'none'},svg);
+  el('rect',{x:10,y:O[1],width:440,height:46,fill:'#c9b48f'},svg);
+  el('path',{d:`M10 ${O[1]} H450`,stroke:'var(--ground)','stroke-width':4},svg);
+  el('path',{d:`M${O[0]} ${O[1]} V${O[1]-r-8}`,stroke:'var(--line)','stroke-width':2,'stroke-dasharray':'6 6'},svg);
+  el('text',{x:O[0]+10,y:O[1]-r-14,'font-size':17,'text-anchor':'start',fill:'var(--line)',class:'lbl'},svg,'天頂');
+  /* 凡例（いまの季節はオレンジ） */
+  let lx=14;
+  ['summer','equinox','winter'].forEach(k=>{
+    const cur=k===state.season;
+    el('path',{d:`M${lx} 22 h24`,stroke:cur?'var(--sun)':'#b9c1cc','stroke-width':cur?5:3},svg);
+    const tx=el('text',{x:lx+30,y:27,'font-size':15,fill:cur?'var(--ink)':'#8a93a0',class:'lbl'},svg,SEASONS[k].name);
+    lx += 30 + SEASONS[k].name.length*15 + 18;
+  });
+  el('text',{x:O[0]-r-2,y:O[1]+28,'font-size':20,'text-anchor':'middle',fill:'var(--ink)',class:'lbl'},svg,'南');
+  el('text',{x:O[0]+r+2,y:O[1]+28,'font-size':20,'text-anchor':'middle',fill:'var(--ink)',class:'lbl'},svg,'北');
+  el('circle',{cx:O[0],cy:O[1],r:6,fill:'var(--ink)'},svg);
+  el('text',{x:O[0],y:O[1]+28,'font-size':16,'text-anchor':'middle',fill:'var(--ink)',class:'lbl'},svg,'観測地点');
+
+  /* 季節ごとの太陽の通り道（真東から見ると直線） */
+  const order = ['summer','equinox','winter'];
+  order.forEach(k=>{
+    const hk = 90 - (phi - SEASONS[k].t);
+    const Pn = [O[0]-r*Math.cos(rad(hk)), O[1]-r*Math.sin(rad(hk))];
+    const dx = Math.sin(rad(phi)), dy = Math.cos(rad(phi));
+    const tt = (O[1]-Pn[1])/dy;
+    const E = [Pn[0]+tt*dx, O[1]];
+    const cur = k===state.season;
+    el('path',{d:`M${Pn[0]} ${Pn[1]} L${E[0]} ${E[1]}`,stroke: cur?'var(--sun)':'#b9c1cc','stroke-width':cur?5:3},svg);
+  });
+  /* いまの季節の南中 */
+  const Pn = [O[0]-r*Math.cos(rad(h)), O[1]-r*Math.sin(rad(h))];
+  if(s>=3){
+    el('path',{d:wedge(O[0],O[1],72,180-h,180),fill:'var(--wedge)'},svg);
+    el('path',{d:`M${O[0]} ${O[1]} L${Pn[0]} ${Pn[1]}`,stroke:'var(--wedge-ink)','stroke-width':3,'stroke-dasharray':'7 5'},svg);
+    const lp = pt(O[0],O[1],108,180-h/2);
+    el('text',{x:lp[0],y:lp[1],'font-size':19,'text-anchor':'middle','dominant-baseline':'central',fill:'var(--wedge-ink)',class:'lbl'},svg,
+       s>=6 ? fmt(h)+'°' : '？');
+  }
+  el('circle',{cx:Pn[0],cy:Pn[1],r:13,fill:'#f2b31c'},svg);
+  /* 太陽の名前は半球の外側へ。はみ出すときは内側に寄せる */
+  const nm = SEASONS[state.season].name+'の南中', w = nm.length*16;
+  const q = pt(O[0],O[1],r+24,180-h);
+  let anc = h>105 ? 'start' : 'end';
+  let x = q[0], y = Math.max(52, q[1]);
+  if(anc==='end' && x-w<6){ anc='start'; if(h<32){ x=Pn[0]-10; y=Pn[1]-30; } else { x=Pn[0]+22; y=Pn[1]+26; } }
+  el('text',{x,y,'font-size':16,'text-anchor':anc,'dominant-baseline':'central',fill:'var(--ink)',class:'lbl'},svg,nm);
+}
+
+/* ---------- 公転（季節えらび） ---------- */
+function drawOrbit(){
+  const svg = document.getElementById('orbit'); svg.innerHTML='';
+  const S=[160,75];
+  el('ellipse',{cx:S[0],cy:S[1],rx:122,ry:52,fill:'none',stroke:'#c8cdd5','stroke-width':2},svg);
+  el('circle',{cx:S[0],cy:S[1],r:17,fill:'#f2b31c'},svg);
+  el('text',{x:S[0],y:S[1]+1,'font-size':16,'text-anchor':'middle','dominant-baseline':'central',fill:'var(--ink)',class:'lbl'},svg,'太陽');
+  const pos = [
+    {k:'summer', x:282, y:75, n:'夏至'},
+    {k:'equinox', x:160, y:23, n:'秋分'},
+    {k:'winter', x:38, y:75, n:'冬至'},
+    {k:'equinox', x:160, y:127, n:'春分'},
+  ];
+  pos.forEach(p=>{
+    const g = el('g',{style:'cursor:pointer'},svg);
+    g.addEventListener('click',()=>setSeason(p.k));
+    el('circle',{cx:p.x,cy:p.y,r:20,fill:'transparent'},g);
+    if(state.season===p.k) el('circle',{cx:p.x,cy:p.y,r:17,fill:'none',stroke:'var(--ink)','stroke-width':3},g);
+    el('circle',{cx:p.x,cy:p.y,r:11,fill:'var(--night)'},g);
+    /* 地軸は宇宙の中でいつも同じ向き（左上）にかたむく */
+    const a=rad(TILT); const L=17;
+    el('path',{d:`M${p.x+L*Math.sin(a)} ${p.y+L*Math.cos(a)} L${p.x-L*Math.sin(a)} ${p.y-L*Math.cos(a)}`,stroke:'var(--ink)','stroke-width':2.5},g);
+    const ty = p.y<40 ? p.y-4 : (p.y>110 ? p.y+4 : p.y+30);
+    const tx = p.x<100 ? p.x : (p.x>220 ? p.x : p.x+42);
+    el('text',{x:tx,y:p.y<40?p.y+2:(p.y>110?p.y+2:p.y+34),'font-size':18,'text-anchor':'middle','dominant-baseline':'central',fill:'var(--ink)',class:'lbl'},g,p.n);
+  });
+}
+
+/* ---------- 説明のステップ ---------- */
+function stepText(){
+  const {t, phi, zenith, h} = vals(); const sn = SEASONS[state.season].name;
+  const P = fmt(phi)+'°';
+  const starWord = t>0 ? `緯度から２３．４°をひいた角` : (t<0 ? `緯度に２３．４°をたした角` : `緯度と同じ角`);
+  const starCalc = t>0 ? `${P} － ２３．４° ＝ ${fmt(zenith)}°` : (t<0 ? `${P} ＋ ２３．４° ＝ ${fmt(zenith)}°` : `${P}`);
+  const axisTxt = t>0 ? `${sn}のころ、地軸は公転面に垂直な方向から<b>２３．４°かたむき</b>、北極が<b>太陽のほう</b>を向いています。赤い線が赤道です。`
+                : t<0 ? `${sn}のころ、地軸は公転面に垂直な方向から<b>２３．４°かたむき</b>、北極が<b>太陽と反対のほう</b>を向いています。赤い線が赤道です。`
+                : `${sn}のころは、地軸が太陽のほうにも反対のほうにもかたむいていません。この断面では<b>地軸がまっすぐ</b>に見えます。赤い線が赤道です。`;
+  return [
+    ['太陽の光', `太陽はとても遠いので、光は地球のどこにも<b>平行</b>にとどきます。太陽を向いた左側が昼です。`],
+    ['地軸のかたむき', axisTxt],
+    ['観測地点', `観測地点（北緯${P}）をとります。<b>緯度</b>は、赤道から地点までの、地球の中心での角です。`],
+    ['南中高度', `地点の<b>地面</b>（茶色の線）は、中心から地点への線に垂直です。<b>南中高度は、地面と太陽の光の間の角</b>です。透明半球では、南の地平線と南中した太陽の間の角です。`],
+    ['中心の★', `地球の中心で、光と平行な線と地点への線の間の角を<b>★</b>とします。${sn}では、★は<b>${starWord}</b>です。<br>★ ＝ ${starCalc}`],
+    ['地点の★', `光は平行なので、地点でも同じ大きさの★ができます（平行線の<b>同位角</b>）。地点の★は、<b>天頂と太陽の光の間の角</b>です。`],
+    ['南中高度を求める', `天頂から地面までは<b>９０°</b>。だから、<b>南中高度 ＝ ９０° － ★</b> です。右の透明半球の角と、同じ大きさになっています。`],
+  ];
+}
+function formulaHTML(){
+  const {t, phi, h} = vals(); const s = state.step;
+  const base = t>0 ? '９０° －（緯度 － ２３．４°）' : t<0 ? '９０° －（緯度 ＋ ２３．４°）' : '９０° － 緯度';
+  if(s<4) return `${SEASONS[state.season].name}　南中高度 ＝ ？`;
+  if(s<6) return `${SEASONS[state.season].name}　南中高度 ＝ ９０° － ★`;
+  const num = t>0 ? `９０° －（${fmt(phi)}° － ２３．４°）` : t<0 ? `９０° －（${fmt(phi)}° ＋ ２３．４°）` : `９０° － ${fmt(phi)}°`;
+  return `<span>${SEASONS[state.season].name}　南中高度 ＝ ${base}</span><span>＝ ${num} ＝ <span class="v">${fmt(h)}°</span></span>`;
+}
+function render(){
+  document.getElementById('latVal').textContent = '北緯'+fmt(state.lat)+'°';
+  document.querySelectorAll('#seasonBtns .btn').forEach(b=>b.classList.toggle('on', b.dataset.s===state.season));
+  document.querySelectorAll('#presets .btn').forEach(b=>b.classList.toggle('on', Math.abs(+b.dataset.lat-state.lat)<0.05));
+  const st = stepText()[state.step];
+  document.getElementById('stepTitle').textContent = `${zen(state.step+1)}．${st[0]}`;
+  document.getElementById('stepTxt').innerHTML = st[1];
+  document.getElementById('formula').innerHTML = formulaHTML();
+  document.getElementById('dots').innerHTML = Array.from({length:NSTEP},(_,i)=>`<i class="${i<=state.step?'on':''}"></i>`).join('');
+  document.getElementById('prev').disabled = state.step===0;
+  document.getElementById('next').textContent = state.step===NSTEP-1 ? 'はじめから' : 'つぎへ';
+  drawSection(); drawDome(); drawOrbit();
+}
+function setSeason(k){ state.season=k; render(); }
+document.querySelectorAll('#seasonBtns .btn').forEach(b=>b.addEventListener('click',()=>setSeason(b.dataset.s)));
+document.querySelectorAll('#presets .btn').forEach(b=>b.addEventListener('click',()=>{ state.lat=+b.dataset.lat; document.getElementById('lat').value=state.lat; render(); }));
+document.getElementById('lat').addEventListener('input',e=>{ state.lat=+e.target.value; render(); });
+document.getElementById('next').addEventListener('click',()=>{ state.step = state.step===NSTEP-1 ? 0 : state.step+1; render(); });
+document.getElementById('prev').addEventListener('click',()=>{ if(state.step>0){ state.step--; render(); } });
+render();
+</script>
+</body>
+</html>
